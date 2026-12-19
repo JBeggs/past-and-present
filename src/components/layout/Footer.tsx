@@ -1,17 +1,18 @@
 import { serverNewsApi } from '@/lib/api-server'
+import { getPublicSiteBranding } from '@/lib/public-site-branding'
 import FooterClient from './FooterClient'
 
 async function getFooterData() {
   try {
+    const branding = await getPublicSiteBranding()
     const settingsData: any = await serverNewsApi.siteSettings.list()
     const settingsArray = Array.isArray(settingsData) ? settingsData : (settingsData?.results || [])
     const settingsMap: Record<string, any> = {}
-    
+
     settingsArray.forEach((setting: any) => {
       try {
-        settingsMap[setting.key] = setting.type === 'json' 
-          ? JSON.parse(setting.value) 
-          : setting.value
+        settingsMap[setting.key] =
+          setting.type === 'json' ? JSON.parse(setting.value) : setting.value
       } catch {
         settingsMap[setting.key] = setting.value
       }
@@ -21,47 +22,38 @@ async function getFooterData() {
       { title: 'Products', href: '/products' },
       { title: 'Services', href: '/articles' },
       { title: 'About', href: '/about' },
-      { title: 'Testing', href: '/testing' },
     ]
 
     return {
-      siteName: settingsMap.site_name || 'Past and Present',
-      description: settingsMap.site_description || 'Discover unique vintage treasures and modern finds. Quality second-hand items and new products, all in one place.',
+      siteName: branding.siteName,
+      description: branding.description,
       logo: settingsMap.site_logo || null,
-      contact: {
-        address: settingsMap.contact_address || '',
-        phone: settingsMap.contact_phone || '',
-        email: settingsMap.contact_email || ''
-      },
+      contact: branding.contact,
       social: {
         facebook: settingsMap.social_facebook || '',
         twitter: settingsMap.social_twitter || '',
-        instagram: settingsMap.social_instagram || ''
+        instagram: settingsMap.social_instagram || '',
       },
-      menuItems
+      menuItems,
     }
   } catch (error) {
     console.error('Error fetching footer data:', error)
+    const branding = await getPublicSiteBranding().catch(() => null)
     return {
-      siteName: 'Past and Present',
-      description: 'Discover unique vintage treasures and modern finds. Quality second-hand items and new products, all in one place.',
+      siteName: branding?.siteName || 'Past and Present',
+      description: branding?.description || '',
       logo: null as string | null,
-      contact: {
-        address: '',
-        phone: '',
-        email: ''
-      },
+      contact: branding?.contact || { address: '', phone: '', email: '' },
       social: {
         facebook: '',
         twitter: '',
-        instagram: ''
+        instagram: '',
       },
       menuItems: [
         { title: 'Products', href: '/products' },
         { title: 'Services', href: '/articles' },
         { title: 'About', href: '/about' },
-        { title: 'Testing', href: '/testing' },
-      ]
+      ],
     }
   }
 }

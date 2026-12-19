@@ -5,7 +5,7 @@ import { getShareImage } from '@/lib/share-image'
 import { serverEcommerceApi, serverNewsApi } from '@/lib/api-server'
 import { getProductConditionLabel, hasVintageTag } from '@/lib/product-utils'
 import AboutPageClient, { AnimatedSection, AnimatedCard } from '@/components/about/AboutPageClient'
-import { Clock, Sparkles, Heart, Leaf, TrendingUp, Zap, Link2, Package } from 'lucide-react'
+import { Clock, Wrench, Heart, Truck, Zap, Link2, Package } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -51,10 +51,9 @@ export default async function AboutPage() {
 
   const sections = [
     { id: 'story', label: 'Our Story' },
-    { id: 'investors', label: 'For Investors' },
     { id: 'how-it-works', label: 'How It Works' },
     { id: 'believe', label: 'What We Believe' },
-    ...(sampleProducts.length > 0 ? [{ id: 'examples', label: 'Our Collection' }] : []),
+    ...(sampleProducts.length > 0 ? [{ id: 'examples', label: 'From the shelves' }] : []),
   ]
 
   return (
@@ -68,7 +67,7 @@ export default async function AboutPage() {
               Our Story
             </h1>
             <p className="text-xl text-green-100">
-              Where the charm of yesterday meets the convenience of today
+              Practical tools and hardware from Hartbeespoort — online ordering, local collection, and courier delivery
             </p>
           </div>
         </div>
@@ -83,55 +82,17 @@ export default async function AboutPage() {
           ) : (
             <div className="prose prose-lg max-w-none">
               <p className="text-lg text-text-light leading-relaxed mb-6">
-                Past and Present was born from a simple belief: beautiful things deserve a second life,
-                and quality should be accessible to everyone. We curate a unique collection of vintage
-                treasures alongside carefully selected modern pieces, creating a shopping experience
-                that celebrates both sustainability and style.
+                Past and Present supplies workshop tools, hardware, and consumables to DIYers, tradespeople,
+                and small businesses around Hartbeespoort and across South Africa. We stock familiar brands,
+                bundle common jobs into kits, and help you find the right bit, blade, or machine for the work
+                you have on the bench.
               </p>
               <p className="text-lg text-text-light leading-relaxed">
-                Our hybrid model brings together pre-loved vintage finds and hand-picked new products,
-                giving customers a single destination for timeless quality and modern essentials.
+                Order online, collect locally when it suits you, or choose courier delivery. For repeat lines
+                and bulk orders, get in touch — we will quote stock and lead times plainly.
               </p>
             </div>
           )}
-        </div>
-      </AnimatedSection>
-
-      {/* For Investors */}
-      <AnimatedSection id="investors" className="py-16 bg-white">
-        <div className="container-narrow">
-          <h2 className="text-2xl md:text-3xl font-bold font-playfair text-text mb-6 flex items-center gap-3">
-            <TrendingUp className="w-8 h-8 text-vintage-primary" />
-            For Investors
-          </h2>
-          <div className="space-y-6 text-text-light leading-relaxed">
-            <p className="text-lg">
-              Past and Present operates on a lean, technology-driven business model designed for scalability
-              and predictable margins. We source products through established channels, apply consistent
-              markup structures, and sell directly to consumers via our e-commerce platform.
-            </p>
-            <div className="grid md:grid-cols-2 gap-6 my-8">
-              <div className="card-vintage p-6 border-l-4 border-vintage-primary">
-                <h3 className="font-semibold text-text mb-2">Sourcing & Curation</h3>
-                <p className="text-text-muted text-sm">
-                  Products are identified from external listings. Our system ingests product data
-                  automatically, allowing rapid catalog expansion with minimal manual effort.
-                </p>
-              </div>
-              <div className="card p-6 border-l-4 border-modern-primary">
-                <h3 className="font-semibold text-text mb-2">Pricing & Margins</h3>
-                <p className="text-text-muted text-sm">
-                  We apply category-specific markups to ensure healthy margins while remaining
-                  competitive. Pricing is transparent and consistent across vintage and new products.
-                </p>
-              </div>
-            </div>
-            <p className="text-text-light">
-              The model reduces inventory risk, accelerates time-to-market, and creates a repeatable
-              process that can scale with demand. Revenue flows from direct sales, with clear unit
-              economics and low fixed overhead.
-            </p>
-          </div>
         </div>
       </AnimatedSection>
 
@@ -140,31 +101,29 @@ export default async function AboutPage() {
         <div className="container-narrow">
           <h2 className="text-2xl md:text-3xl font-bold font-playfair text-text mb-6 flex items-center gap-3">
             <Zap className="w-8 h-8 text-vintage-primary" />
-            How the Site Works
+            How shopping works
           </h2>
           <div className="space-y-6 text-text-light leading-relaxed">
             <p className="text-lg">
-              Content is managed entirely by the site owner through an admin dashboard. When adding
-              a new product, the owner provides a product URL from an external source.
+              Browse by category — hardware, consumables, Ingco power tools, welding gear, and more.
+              Add items to your cart, choose collection in Hartbeespoort or courier delivery at checkout,
+              and pay securely with Yoco.
             </p>
             <div className="flex items-start gap-4 p-6 bg-white rounded-xl border border-gray-200">
               <div className="w-12 h-12 bg-vintage-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
                 <Link2 className="w-6 h-6 text-vintage-primary" />
               </div>
               <div>
-                <h3 className="font-semibold text-text mb-2">Automated Data Ingestion</h3>
+                <h3 className="font-semibold text-text mb-2">Stock updates</h3>
                 <p className="text-text-muted text-sm">
-                  The system automatically extracts product details—including name, description,
-                  images, and pricing—from the provided URL. This data is then added to the catalog
-                  with minimal manual input. The owner can review, adjust, and set final pricing
-                  before publishing.
+                  Our catalogue is updated as new lines arrive. Category shelves on the home page show
+                  what is in stock now; if something is unavailable, checkout will tell you before you pay.
                 </p>
               </div>
             </div>
             <p className="text-text-light">
-              This workflow enables rapid catalog growth, consistent data quality, and efficient
-              operations. Products go live quickly, and the store stays fresh with new arrivals
-              without heavy data-entry overhead.
+              Not sure which product fits your job? Use the contact form with dimensions or a photo —
+              we will recommend from what we carry or source it for you.
             </p>
           </div>
         </div>
@@ -177,22 +136,20 @@ export default async function AboutPage() {
           <div className="grid md:grid-cols-2 gap-6 my-8">
             <AnimatedCard className="card-vintage p-6 hover:shadow-md transition-shadow duration-300">
               <div className="w-12 h-12 bg-vintage-primary/10 rounded-lg flex items-center justify-center mb-4">
-                <Clock className="w-6 h-6 text-vintage-primary" />
+                <Wrench className="w-6 h-6 text-vintage-primary" />
               </div>
-              <h3 className="font-semibold text-text mb-2">Timeless Quality</h3>
+              <h3 className="font-semibold text-text mb-2">Gear that earns its place</h3>
               <p className="text-text-muted text-sm">
-                Every vintage piece in our collection is hand-selected for its quality,
-                character, and enduring appeal.
+                We stock tools and hardware meant for daily use — not shelf fillers.
               </p>
             </AnimatedCard>
             <AnimatedCard className="card p-6 hover:shadow-md transition-shadow duration-300">
               <div className="w-12 h-12 bg-modern-primary/10 rounded-lg flex items-center justify-center mb-4">
-                <Sparkles className="w-6 h-6 text-modern-primary" />
+                <Clock className="w-6 h-6 text-modern-primary" />
               </div>
-              <h3 className="font-semibold text-text mb-2">Modern Essentials</h3>
+              <h3 className="font-semibold text-text mb-2">Plain pricing</h3>
               <p className="text-text-muted text-sm">
-                Our new products are chosen for their design, functionality, and
-                ability to complement any style.
+                Prices are listed in rands on the site. Bulk and trade enquiries get a written quote.
               </p>
             </AnimatedCard>
             <AnimatedCard className="card p-6 hover:shadow-md transition-shadow duration-300">
@@ -207,24 +164,22 @@ export default async function AboutPage() {
             </AnimatedCard>
             <AnimatedCard className="card p-6 hover:shadow-md transition-shadow duration-300">
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                <Leaf className="w-6 h-6 text-green-600" />
+                <Truck className="w-6 h-6 text-green-600" />
               </div>
-              <h3 className="font-semibold text-text mb-2">Sustainable Shopping</h3>
+              <h3 className="font-semibold text-text mb-2">Collection or courier</h3>
               <p className="text-text-muted text-sm">
-                By giving pre-loved items a new home, we&apos;re reducing waste and
-                promoting a more sustainable way to shop.
+                Pick up in Hartbeespoort or ship nationwide — delivery options and fees are shown at checkout.
               </p>
             </AnimatedCard>
           </div>
           <h2 className="text-2xl font-bold font-playfair text-text mt-12 mb-6">Our Promise</h2>
           <p className="text-text-light leading-relaxed mb-6">
-            When you shop with Past and Present, you&apos;re not just buying a product—you&apos;re
-            becoming part of a community that values quality, sustainability, and the stories
-            that objects carry with them.
+            When you shop with Past and Present, you deal with a local team that knows the stock —
+            not a faceless marketplace. We describe items honestly and pack orders properly for collection
+            or courier.
           </p>
           <p className="text-text-light leading-relaxed">
-            Every item is carefully inspected, honestly described, and shipped with care.
-            We stand behind everything we sell and are committed to your complete satisfaction.
+            If something is not right, contact us. We would rather sort it out than hide behind fine print.
           </p>
         </div>
       </AnimatedSection>
@@ -235,10 +190,10 @@ export default async function AboutPage() {
           <div className="container-wide">
             <h2 className="text-2xl md:text-3xl font-bold font-playfair text-text mb-2 flex items-center gap-3">
               <Package className="w-8 h-8 text-vintage-primary" />
-              From Our Collection
+              From the shelves
             </h2>
             <p className="text-text-muted mb-8 max-w-2xl">
-              A sample of the vintage treasures and modern finds we curate for our customers.
+              A sample of tools and hardware currently listed online.
             </p>
             <div className="product-grid">
               {sampleProducts.map((product: any) => (
@@ -303,7 +258,7 @@ export default async function AboutPage() {
             Ready to Explore?
           </h2>
           <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
-            Discover our collection of vintage treasures and modern finds.
+            Browse hardware, consumables, power tools, and workshop bundles online.
           </p>
           <Link href="/products" className="btn btn-gold text-lg px-8 py-3">
             Shop Now

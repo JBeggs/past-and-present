@@ -4,6 +4,7 @@
 
 import { ImageResponse } from 'next/og'
 import { getSiteSettingsMap, coerceSiteString } from '@/lib/site-settings'
+import { resolveSiteTagline } from '@/lib/storefront-branding'
 
 export const runtime = 'edge'
 
@@ -20,7 +21,7 @@ function companyMonogram(name: string): string {
 export async function GET() {
   const settings = await getSiteSettingsMap()
   const siteName = coerceSiteString(settings.site_name) || 'Past and Present'
-  const tagline = coerceSiteString(settings.site_tagline) || 'Vintage & Modern Treasures'
+  const tagline = resolveSiteTagline(settings.site_tagline)
   const monogram = companyMonogram(siteName)
 
   return new ImageResponse(

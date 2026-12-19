@@ -2,18 +2,19 @@ import { serverNewsApi } from '@/lib/api-server'
 import Link from 'next/link'
 import { MobileNav } from './MobileNav'
 import ClientHeader from './ClientHeader'
+import { getPublicSiteBranding } from '@/lib/public-site-branding'
 
 async function getHeaderData() {
   try {
+    const branding = await getPublicSiteBranding()
     const settingsData: any = await serverNewsApi.siteSettings.list()
     const settingsArray = Array.isArray(settingsData) ? settingsData : (settingsData?.results || [])
     const settingsMap: Record<string, any> = {}
-    
+
     settingsArray.forEach((setting: any) => {
       try {
-        settingsMap[setting.key] = setting.type === 'json' 
-          ? JSON.parse(setting.value) 
-          : setting.value
+        settingsMap[setting.key] =
+          setting.type === 'json' ? JSON.parse(setting.value) : setting.value
       } catch {
         settingsMap[setting.key] = setting.value
       }
@@ -26,22 +27,23 @@ async function getHeaderData() {
     ]
 
     return {
-      siteName: settingsMap.site_name || 'Past and Present',
-      tagline: settingsMap.site_tagline || 'Vintage & Modern Treasures',
+      siteName: branding.siteName,
+      tagline: branding.tagline,
       logo: settingsMap.site_logo,
-      menuItems
+      menuItems,
     }
   } catch (error) {
     console.error('Error fetching header data:', error)
+    const branding = await getPublicSiteBranding().catch(() => null)
     return {
-      siteName: 'Past and Present',
-      tagline: 'Vintage & Modern Treasures',
+      siteName: branding?.siteName || 'Past and Present',
+      tagline: branding?.tagline || '',
       logo: null,
       menuItems: [
         { title: 'Products', href: '/products' },
         { title: 'Services', href: '/articles' },
         { title: 'About', href: '/about' },
-      ]
+      ],
     }
   }
 }

@@ -10,6 +10,7 @@ import {
   resolveCategoryFilterForScope,
 } from '@/lib/article-display-settings'
 import { SERVICES_SECTION_SUBTITLE, SERVICES_SECTION_TITLE } from '@/lib/services-section'
+import { filterStorefrontServiceArticles } from '@/lib/storefront-articles'
 import { Article } from '@/lib/types'
 import { getArticleCardImageUrl } from '@/lib/image-utils'
 import { resolveArticleAuthorLabel } from '@/lib/article-author-options'
@@ -88,10 +89,12 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
 
   const rawArticles = await getArticles({ search, category: activeCategory })
   // Services page: category controls the grid. Author allow-list is for the home shelf only.
-  const articles = filterArticlesByDisplaySettings(
-    rawArticles as Article[],
-    { ...displaySettings, articlesPageAuthorIds: [] },
-    'articles',
+  const articles = filterStorefrontServiceArticles(
+    filterArticlesByDisplaySettings(
+      rawArticles as Article[],
+      { ...displaySettings, articlesPageAuthorIds: [] },
+      'articles',
+    ),
   )
 
   return (

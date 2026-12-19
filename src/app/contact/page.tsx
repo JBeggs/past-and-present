@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import PageHero from '@/components/hero/PageHero'
 import { getShareImage } from '@/lib/share-image'
 import { serverNewsApi } from '@/lib/api-server'
+import { getPublicSiteBranding } from '@/lib/public-site-branding'
 import ContactForm from './ContactForm'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,18 +40,16 @@ async function getContactData() {
         else hoursFormatted[day] = ''
       }
     }
+    const branding = await getPublicSiteBranding()
     return {
-      contact: {
-        email: settingsMap.contact_email || '',
-        phone: settingsMap.contact_phone || '',
-        address: settingsMap.contact_address || '',
-      },
+      contact: branding.contact,
       businessHours: hoursFormatted,
     }
   } catch (error) {
     console.error('Error fetching contact data:', error)
+    const branding = await getPublicSiteBranding().catch(() => null)
     return {
-      contact: { email: '', phone: '', address: '' },
+      contact: branding?.contact ?? { email: '', phone: '', address: '' },
       businessHours: {},
     }
   }

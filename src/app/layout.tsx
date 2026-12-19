@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import { Inter, Playfair_Display } from 'next/font/google'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
-import { serverNewsApi } from '@/lib/api-server'
+import { getPublicSiteBranding } from '@/lib/public-site-branding'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { ToastProvider } from '@/contexts/ToastContext'
 import { CartProvider } from '@/contexts/CartContext'
@@ -46,76 +46,30 @@ const playfair = Playfair_Display({
 
 // Get dynamic metadata from database - exported so Next.js calls it (avoids blocking layout)
 export async function generateMetadata(): Promise<Metadata> {
-  try {
-    const settings = await serverNewsApi.siteSettings.list() as any
-    const settingsArray = Array.isArray(settings) ? settings : (settings?.results || [])
-    
-    function tryParseJSON(value: string) {
-      try {
-        return JSON.parse(value)
-      } catch {
-        return value
-      }
-    }
+  const metadataBase = resolveMetadataBase()
+  const { siteName, tagline, description } = await getPublicSiteBranding()
+  const title = `${siteName} | ${tagline}`
 
-    const settingsMap = settingsArray.reduce((acc: Record<string, any>, setting: any) => ({
-      ...acc,
-      [setting.key]: tryParseJSON(setting.value)
-    }), {})
-    
-    const siteName = settingsMap.site_name || 'Past and Present'
-    const tagline = settingsMap.site_tagline || 'Vintage & Modern Treasures'
-    const description = settingsMap.site_description || 'Discover unique vintage treasures and modern finds. Quality second-hand items and new products, all in one place.'
-    const metadataBase = resolveMetadataBase()
-
-    return {
-      ...(metadataBase ? { metadataBase } : {}),
-      title: `${siteName} | ${tagline}`,
+  return {
+    ...(metadataBase ? { metadataBase } : {}),
+    title,
+    description,
+    icons: {
+      icon: '/favicon.png',
+    },
+    openGraph: {
+      title,
       description,
-      icons: {
-        icon: '/favicon.png',
-      },
-      openGraph: {
-        title: `${siteName} | ${tagline}`,
-        description,
-        type: 'website',
-        siteName,
-        images: [{ url: '/favicon.png', width: 512, height: 512, alt: siteName }],
-      },
-      twitter: {
-        card: 'summary_large_image',
-        title: `${siteName} | ${tagline}`,
-        description,
-        images: ['/favicon.png'],
-      },
-    }
-  } catch {
-    const metadataBase = resolveMetadataBase()
-    const siteName = 'Past and Present'
-    const tagline = 'Vintage & Modern Treasures'
-    const description =
-      'Discover unique vintage treasures and modern finds. Quality second-hand items and new products, all in one place.'
-    return {
-      ...(metadataBase ? { metadataBase } : {}),
-      title: `${siteName} | ${tagline}`,
+      type: 'website',
+      siteName,
+      images: [{ url: '/favicon.png', width: 512, height: 512, alt: siteName }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
       description,
-      icons: {
-        icon: '/favicon.png',
-      },
-      openGraph: {
-        title: `${siteName} | ${tagline}`,
-        description,
-        type: 'website',
-        siteName,
-        images: [{ url: '/favicon.png', width: 512, height: 512, alt: siteName }],
-      },
-      twitter: {
-        card: 'summary_large_image',
-        title: `${siteName} | ${tagline}`,
-        description,
-        images: ['/favicon.png'],
-      },
-    }
+      images: ['/favicon.png'],
+    },
   }
 }
 

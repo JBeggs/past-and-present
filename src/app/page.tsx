@@ -1,15 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { serverEcommerceApi, listAllPublishedArticles } from '@/lib/api-server'
-import {
-  filterArticlesByDisplaySettings,
-  getArticleDisplaySettings,
-} from '@/lib/article-display-settings'
-import HomeArticlesSection from '@/components/home/HomeArticlesSection'
+import { serverEcommerceApi } from '@/lib/api-server'
+import HomeServicesSection from '@/components/home/HomeServicesSection'
 import HomeCategoryShelf from '@/components/home/HomeCategoryShelf'
 import { getShareImage } from '@/lib/share-image'
-import { Product, Article } from '@/lib/types'
-import { ArrowRight, Sparkles, Package, TimerReset } from 'lucide-react'
+import { Product } from '@/lib/types'
+import { Sparkles, Package, TimerReset } from 'lucide-react'
 import ProductCard from '@/components/products/ProductCard'
 import PageHero from '@/components/hero/PageHero'
 import { HOME_SHELF_PAGE_SIZE } from '@/lib/store-shelves'
@@ -69,7 +65,7 @@ async function getHomeCategoryRows(): Promise<HomeCategoryRow[]> {
   }
 }
 
-async function getHomeData(displaySettings: Awaited<ReturnType<typeof getArticleDisplaySettings>>) {
+async function getHomeData() {
   try {
     /**
      * One bad fetch should NOT zero every shelf.
@@ -88,11 +84,10 @@ async function getHomeData(displaySettings: Awaited<ReturnType<typeof getArticle
         timed_only: 'true',
         ordering: 'name',
       }),
-      listAllPublishedArticles(),
       getHomeCategoryRows(),
     ])
 
-    const SHELF_LABELS = ['bundles', 'timed', 'articles', 'categories'] as const
+    const SHELF_LABELS = ['bundles', 'timed', 'categories'] as const
 
     const valueOrEmpty = (i: number): unknown =>
       settled[i].status === 'fulfilled'
@@ -110,15 +105,10 @@ async function getHomeData(displaySettings: Awaited<ReturnType<typeof getArticle
       console.error('[home] some SSR fetches failed; rendering remaining shelves', failures)
     }
 
-    const [bundlesRes, timedRes, articlesData, categoryRows] = settled.map((_, i) => valueOrEmpty(i))
+    const [bundlesRes, timedRes, categoryRows] = settled.map((_, i) => valueOrEmpty(i))
 
     const bundlesRaw = Array.isArray(bundlesRes) ? bundlesRes : (bundlesRes as any)?.data || (bundlesRes as any)?.results || []
     const timedRaw = Array.isArray(timedRes) ? timedRes : (timedRes as any)?.data || (timedRes as any)?.results || []
-    const articlesRaw = Array.isArray(articlesData) ? articlesData : []
-    const articles = articlesRaw
-    const latestArticles = displaySettings.homeEnabled
-      ? filterArticlesByDisplaySettings(articles as Article[], displaySettings, 'home')
-      : []
 
     const bundlesProducts: Product[] = sortProductsByName(
       bundlesRaw.filter((p: Product) => p.status !== 'archived').slice(0, HOME_SHELF_PAGE_SIZE)
@@ -135,7 +125,6 @@ async function getHomeData(displaySettings: Awaited<ReturnType<typeof getArticle
       bundlesProducts,
       timedProducts,
       categoryShelves,
-      latestArticles,
     }
   } catch (error) {
     console.error('Error fetching home data:', error)
@@ -143,7 +132,6 @@ async function getHomeData(displaySettings: Awaited<ReturnType<typeof getArticle
       bundlesProducts: [],
       timedProducts: [],
       categoryShelves: [],
-      latestArticles: [],
     }
   }
 }
@@ -154,16 +142,16 @@ function DefaultHomeHero() {
       <div className="container-wide">
         <div className="max-w-3xl">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-playfair mb-6">
-            Where Past Meets Present
+            Tools &amp; hardware for real workshop jobs
           </h1>
           <p className="text-xl text-green-100 mb-8">
-            Discover unique vintage treasures alongside carefully curated modern finds.
-            Every item tells a story, every purchase supports sustainable shopping.
+            Practical gear, consumables, and bundles from Hartbeespoort — sourced for DIY builds,
+            trade work, and everything in between.
           </p>
           <div className="flex flex-wrap gap-4">
-            <Link href="/products?category=new-arrivals" className="btn bg-white text-vintage-primary hover:bg-gray-100">
+            <Link href="/products?category=hardware" className="btn bg-white text-vintage-primary hover:bg-gray-100">
               <Sparkles className="w-5 h-5 mr-2" />
-              Shop New
+              Shop hardware
             </Link>
             <Link href="/products" className="btn btn-secondary">
               Shop All
@@ -176,52 +164,34 @@ function DefaultHomeHero() {
 }
 
 export default async function HomePage() {
-  const displaySettings = await getArticleDisplaySettings()
-  const {
-    bundlesProducts,
-    timedProducts,
-    categoryShelves,
-    latestArticles,
-  } = await getHomeData(displaySettings)
+  const { bundlesProducts, timedProducts, categoryShelves } = await getHomeData()
 
   return (
     <div className="min-h-screen">
       <PageHero pageSlug="home" fallback={<DefaultHomeHero />} />
 
-      {/* Bundles — always on home; category shelves exclude bundles where configured */}
-      <section className="py-16 bg-slate-50">
-        <div className="container-wide">
-          <div className="section-header">
-            <div>
-              <h2 className="section-title">Bundles</h2>
-              <p className="text-text-muted mt-1">Curated product bundles for great value</p>
+      {/* Bundles — shown when products exist; otherwise omitted on home */}
+      {bundlesProducts.length > 0 ? (
+        <section className="py-16 bg-slate-50">
+          <div className="container-wide">
+            <div className="section-header">
+              <div>
+                <h2 className="section-title">Bundles</h2>
+                <p className="text-text-muted mt-1">Workshop bundles with clear kit pricing</p>
+              </div>
+              <Link href="/products?bundle_only=true" className="btn btn-secondary">
+                <Package className="w-4 h-4 mr-2" />
+                View all bundles
+              </Link>
             </div>
-            <Link href="/products?bundle_only=true" className="btn btn-secondary">
-              <Package className="w-4 h-4 mr-2" />
-              View All
-            </Link>
-          </div>
-          {bundlesProducts.length > 0 ? (
             <div className="product-grid">
               {bundlesProducts.map((product: Product) => (
                 <ProductCard key={product.id} product={product} homeQuickView imageLoading="lazy" />
               ))}
             </div>
-          ) : (
-            <div className="text-center py-12 text-text-muted">
-              <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p className="font-medium text-text">No bundles to show yet</p>
-              <p className="text-sm mt-2 max-w-md mx-auto">
-                When bundle products are published in the CRM, they will appear here. Dedicated category shelves omit
-                bundles where configured.
-              </p>
-              <Link href="/products?bundle_only=true" className="btn btn-secondary mt-6 inline-flex">
-                Browse bundles
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      ) : null}
 
       {/* Category shelves — loaded on scroll; one API call per visible category */}
       {categoryShelves.map((shelf, index) => (
@@ -251,20 +221,20 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Services Section */}
-      <HomeArticlesSection articles={latestArticles} />
+      <HomeServicesSection />
 
       {/* CTA Section */}
       <section className="py-16 bg-gradient-to-r from-modern-primary to-modern-primary-dark text-white">
         <div className="container-wide text-center">
           <h2 className="text-3xl md:text-4xl font-bold font-playfair mb-4">
-            Join Our Community
+            Trade or bulk order?
           </h2>
           <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
-            Be the first to know about new vintage finds, exclusive deals, and sustainable shopping tips.
+            Send us your tool list or repeat lines — we will quote stock, collection in Hartbeespoort,
+            or courier delivery.
           </p>
-          <Link href="/register" className="btn btn-gold text-lg px-8 py-3">
-            Create an Account
+          <Link href="/contact" className="btn btn-gold text-lg px-8 py-3">
+            Request a quote
           </Link>
         </div>
       </section>

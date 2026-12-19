@@ -9,6 +9,7 @@ import { Article } from '@/lib/types'
 import { Calendar, User, ArrowLeft, Clock } from 'lucide-react'
 import { getArticleHeroImageUrl, IMAGE_DIM } from '@/lib/image-utils'
 import ShareButtons from '@/components/articles/ShareButtons'
+import { isSoftwareAgencyArticle } from '@/lib/storefront-articles'
 
 export const dynamic = 'force-dynamic'
 
@@ -73,7 +74,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params
   const [article, siteOrigin] = await Promise.all([getArticle(slug), getRequestSiteOrigin()])
 
-  if (!article) {
+  if (!article || isSoftwareAgencyArticle(article)) {
     notFound()
   }
 
