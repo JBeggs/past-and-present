@@ -114,7 +114,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="flex items-center justify-between gap-4">
             <Link href="/products" className="flex items-center text-text-muted hover:text-vintage-primary transition-colors font-medium flex-shrink-0" prefetch={false}>
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Back<span className="hidden md:inline"> to Products</span>
+              Back<span className="hidden md:inline">{' to Products'}</span>
             </Link>
             <div className="flex flex-col items-end text-right min-w-0">
               <span className="text-xs font-bold uppercase tracking-widest text-text-muted">

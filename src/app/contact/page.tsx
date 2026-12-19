@@ -15,10 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
   )
 }
 
-function hoursLookPlaceholder(value: string): boolean {
-  return /\[INSERT/i.test(value) || !value.trim()
-}
-
 async function getContactData() {
   try {
     const settingsData: any = await serverNewsApi.siteSettings.list()
@@ -33,23 +29,11 @@ async function getContactData() {
         settingsMap[setting.key] = setting.value
       }
     })
-    const businessHours = (typeof settingsMap.business_hours === 'object' && settingsMap.business_hours)
-      ? settingsMap.business_hours
-      : {}
-    const hoursFormatted: Record<string, string> = {}
-    for (const [day, val] of Object.entries(businessHours)) {
-      if (typeof val === 'string') {
-        if (!hoursLookPlaceholder(val)) hoursFormatted[day] = val
-      } else if (val && typeof val === 'object' && !Array.isArray(val)) {
-        const o = val as { open?: string; close?: string; closed?: boolean }
-        if (o.closed) hoursFormatted[day] = 'Closed'
-        else if (o.open && o.close) hoursFormatted[day] = `${o.open} - ${o.close}`
-      }
-    }
     const branding = await getPublicSiteBranding()
     return {
       contact: branding.contact,
-      businessHours: hoursFormatted,
+      // Store hours are not confirmed yet — omit until CMS values are verified.
+      businessHours: {} as Record<string, string>,
     }
   } catch (error) {
     console.error('Error fetching contact data:', error)

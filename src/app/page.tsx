@@ -7,7 +7,6 @@ import { getShareImage } from '@/lib/share-image'
 import { Product } from '@/lib/types'
 import { Sparkles, Package, TimerReset } from 'lucide-react'
 import ProductCard from '@/components/products/ProductCard'
-import PageHero from '@/components/hero/PageHero'
 import { HOME_SHELF_PAGE_SIZE } from '@/lib/store-shelves'
 import { getStockedHomeCategoryShelves } from '@/lib/home-category-shelves'
 import { buildPageMetadata, SITE_TITLE } from '@/lib/seo-metadata'
@@ -105,7 +104,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen">
-      <PageHero pageSlug="home" fallback={<DefaultHomeHero />} />
+      <DefaultHomeHero />
 
       {bundlesProducts.length > 0 ? (
         <section className="py-16 bg-slate-50">
