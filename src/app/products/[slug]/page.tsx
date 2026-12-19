@@ -10,6 +10,7 @@ import { ArrowLeft, Shield, Info, Phone, FileText, Package, TimerReset, Truck } 
 import AddToCartButton from './AddToCartButton'
 import ProductGallery from './ProductGallery'
 import WhatsAppShareButton from './WhatsAppShareButton'
+import { ProductQrShareButton } from '@/components/products/ProductQrShareModal'
 import ProductsLeadForm from '@/app/products/ProductsLeadForm'
 import { getMinQuantity, getStockQuantity, isBundleProduct, isGumtreeProduct, isTimedProduct } from '@/lib/product-utils'
 
@@ -218,7 +219,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </div>
 
                 <AddToCartButton product={product} />
-                <WhatsAppShareButton product={product} shareImageUrl={shareImageUrl} />
+                <div className="flex flex-wrap gap-2">
+                  <WhatsAppShareButton product={product} shareImageUrl={shareImageUrl} />
+                  <ProductQrShareButton productSlug={product.slug} productName={product.name} />
+                </div>
 
                 <div className="grid gap-3 text-sm text-text-muted">
                   {product.delivery_time && (

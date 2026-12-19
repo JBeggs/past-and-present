@@ -1,6 +1,15 @@
 import { serverNewsApi } from '@/lib/api-server'
 import { getPublicSiteBranding } from '@/lib/public-site-branding'
+import { hardwareListingHref } from '@/lib/store-shelves'
 import FooterClient from './FooterClient'
+
+const SHOP_LINKS = [
+  { title: 'All Products', href: '/products' },
+  { title: 'Bundles', href: '/products?bundle_only=true' },
+  { title: 'Hardware', href: hardwareListingHref() },
+  { title: 'Services', href: '/articles' },
+  { title: 'About', href: '/about' },
+]
 
 async function getFooterData() {
   try {
@@ -18,15 +27,9 @@ async function getFooterData() {
       }
     })
 
-    const menuItems = [
-      { title: 'Products', href: '/products' },
-      { title: 'Services', href: '/articles' },
-      { title: 'About', href: '/about' },
-    ]
-
     return {
       siteName: branding.siteName,
-      description: branding.description,
+      description: branding.footerDescription,
       logo: settingsMap.site_logo || null,
       contact: branding.contact,
       social: {
@@ -34,14 +37,14 @@ async function getFooterData() {
         twitter: settingsMap.social_twitter || '',
         instagram: settingsMap.social_instagram || '',
       },
-      menuItems,
+      shopLinks: SHOP_LINKS,
     }
   } catch (error) {
     console.error('Error fetching footer data:', error)
     const branding = await getPublicSiteBranding().catch(() => null)
     return {
       siteName: branding?.siteName || 'Past and Present',
-      description: branding?.description || '',
+      description: branding?.footerDescription || '',
       logo: null as string | null,
       contact: branding?.contact || { address: '', phone: '', email: '' },
       social: {
@@ -49,17 +52,13 @@ async function getFooterData() {
         twitter: '',
         instagram: '',
       },
-      menuItems: [
-        { title: 'Products', href: '/products' },
-        { title: 'Services', href: '/articles' },
-        { title: 'About', href: '/about' },
-      ],
+      shopLinks: SHOP_LINKS,
     }
   }
 }
 
 export async function Footer() {
-  const { siteName, description, contact, social, menuItems, logo } = await getFooterData()
+  const { siteName, description, contact, social, shopLinks, logo } = await getFooterData()
 
   return (
     <FooterClient
@@ -67,7 +66,7 @@ export async function Footer() {
       description={description}
       contact={contact}
       social={social}
-      menuItems={menuItems}
+      shopLinks={shopLinks}
       logoUrl={logo || null}
     />
   )

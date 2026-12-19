@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import PageHero from '@/components/hero/PageHero'
 import { getShareImage } from '@/lib/share-image'
+import { buildPageMetadata } from '@/lib/seo-metadata'
 import { serverEcommerceApi, serverNewsApi } from '@/lib/api-server'
 import { getProductConditionLabel, hasVintageTag } from '@/lib/product-utils'
 import AboutPageClient, { AnimatedSection, AnimatedCard } from '@/components/about/AboutPageClient'
@@ -11,10 +12,11 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const image = await getShareImage('about')
-  return {
-    openGraph: { images: [{ url: image }] },
-    twitter: { card: 'summary_large_image', images: [image] },
-  }
+  return buildPageMetadata(
+    'About Us | Past and Present',
+    'Past and Present is a Hartbeespoort tools and hardware store for DIYers, tradespeople and small businesses, with local collection or courier delivery.',
+    { images: [{ url: image }] },
+  )
 }
 
 async function getAboutContent() {
@@ -30,14 +32,9 @@ async function getAboutContent() {
 
 async function getSampleProducts() {
   try {
-    const [featured, vintage] = await Promise.all([
-      serverEcommerceApi.products.list({ is_active: true, featured: true, page_size: 3 }),
-      serverEcommerceApi.products.list({ is_active: true, tags: 'vintage', page_size: 2 }),
-    ])
+    const featured = await serverEcommerceApi.products.list({ is_active: true, featured: true, page_size: 4 })
     const featuredRaw = Array.isArray(featured) ? featured : (featured as any)?.data || (featured as any)?.results || []
-    const vintageRaw = Array.isArray(vintage) ? vintage : (vintage as any)?.data || (vintage as any)?.results || []
-    const combined = [...featuredRaw, ...vintageRaw].filter((p: any) => p.status !== 'archived')
-    return combined.slice(0, 4)
+    return featuredRaw.filter((p: any) => p.status !== 'archived').slice(0, 4)
   } catch {
     return []
   }
@@ -64,10 +61,10 @@ export default async function AboutPage() {
         <div className="container-wide">
           <div className="max-w-3xl">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-playfair mb-6">
-              Our Story
+              About Past and Present
             </h1>
             <p className="text-xl text-green-100">
-              Practical tools and hardware from Hartbeespoort — online ordering, local collection, and courier delivery
+              Tools, workshop gear and practical hardware from Hartbeespoort
             </p>
           </div>
         </div>
@@ -88,8 +85,8 @@ export default async function AboutPage() {
                 you have on the bench.
               </p>
               <p className="text-lg text-text-light leading-relaxed">
-                Order online, collect locally when it suits you, or choose courier delivery. For repeat lines
-                and bulk orders, get in touch — we will quote stock and lead times plainly.
+                Order online with delivery included in the price, collect at our Broederstroom address when it
+                suits you, or ask for a trade or bulk quote. We answer in plain language — no sales fluff.
               </p>
             </div>
           )}
@@ -106,8 +103,8 @@ export default async function AboutPage() {
           <div className="space-y-6 text-text-light leading-relaxed">
             <p className="text-lg">
               Browse by category — hardware, consumables, Ingco power tools, welding gear, and more.
-              Add items to your cart, choose collection in Hartbeespoort or courier delivery at checkout,
-              and pay securely with Yoco.
+              Add items to your cart, choose collection or courier delivery (delivery is already in the price),
+              and pay securely with Yoco by credit or debit card.
             </p>
             <div className="flex items-start gap-4 p-6 bg-white rounded-xl border border-gray-200">
               <div className="w-12 h-12 bg-vintage-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -147,28 +144,30 @@ export default async function AboutPage() {
               <div className="w-12 h-12 bg-modern-primary/10 rounded-lg flex items-center justify-center mb-4">
                 <Clock className="w-6 h-6 text-modern-primary" />
               </div>
-              <h3 className="font-semibold text-text mb-2">Plain pricing</h3>
+              <h3 className="font-semibold text-text mb-2">Delivery included</h3>
               <p className="text-text-muted text-sm">
-                Prices are listed in rands on the site. Bulk and trade enquiries get a written quote.
+                Courier delivery across South Africa is built into the price on the product page — not added
+                again at checkout.
               </p>
             </AnimatedCard>
             <AnimatedCard className="card p-6 hover:shadow-md transition-shadow duration-300">
               <div className="w-12 h-12 bg-vintage-accent/10 rounded-lg flex items-center justify-center mb-4">
                 <Heart className="w-6 h-6 text-vintage-accent" />
               </div>
-              <h3 className="font-semibold text-text mb-2">Personal Touch</h3>
+              <h3 className="font-semibold text-text mb-2">Personal service</h3>
               <p className="text-text-muted text-sm">
-                We believe shopping should be personal. Our team is always here to help
-                you find exactly what you&apos;re looking for.
+                You deal with a local team that knows the stock. Ask about bits, blades, bundles, or trade
+                lines before you buy.
               </p>
             </AnimatedCard>
             <AnimatedCard className="card p-6 hover:shadow-md transition-shadow duration-300">
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
                 <Truck className="w-6 h-6 text-green-600" />
               </div>
-              <h3 className="font-semibold text-text mb-2">Collection or courier</h3>
+              <h3 className="font-semibold text-text mb-2">Collection or delivery</h3>
               <p className="text-text-muted text-sm">
-                Pick up in Hartbeespoort or ship nationwide — delivery options and fees are shown at checkout.
+                Collect in Hartbeespoort or choose courier delivery nationwide — both are straightforward at
+                checkout.
               </p>
             </AnimatedCard>
           </div>
@@ -255,13 +254,13 @@ export default async function AboutPage() {
       <section className="py-16 bg-modern-primary text-white">
         <div className="container-wide text-center">
           <h2 className="text-3xl font-bold font-playfair mb-4">
-            Ready to Explore?
+            Ready to get the job done?
           </h2>
           <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
-            Browse hardware, consumables, power tools, and workshop bundles online.
+            Browse tools, consumables, Ingco 20V bundles, and workshop essentials — delivery included in the price.
           </p>
           <Link href="/products" className="btn btn-gold text-lg px-8 py-3">
-            Shop Now
+            Shop tools
           </Link>
         </div>
       </section>

@@ -3,14 +3,20 @@ import PageHero from '@/components/hero/PageHero'
 import { getShareImage } from '@/lib/share-image'
 import { serverNewsApi } from '@/lib/api-server'
 import { getPublicSiteBranding } from '@/lib/public-site-branding'
+import { buildPageMetadata } from '@/lib/seo-metadata'
 import ContactForm from './ContactForm'
 
 export async function generateMetadata(): Promise<Metadata> {
   const image = await getShareImage('contact')
-  return {
-    openGraph: { images: [{ url: image }] },
-    twitter: { card: 'summary_large_image', images: [image] },
-  }
+  return buildPageMetadata(
+    'Contact Us | Past and Present',
+    'Ask about a tool, request a trade or bulk quote, or arrange collection in Hartbeespoort. Get in touch with Past and Present.',
+    { images: [{ url: image }] },
+  )
+}
+
+function hoursLookPlaceholder(value: string): boolean {
+  return /\[INSERT/i.test(value) || !value.trim()
 }
 
 async function getContactData() {
@@ -32,12 +38,12 @@ async function getContactData() {
       : {}
     const hoursFormatted: Record<string, string> = {}
     for (const [day, val] of Object.entries(businessHours)) {
-      if (typeof val === 'string') hoursFormatted[day] = val
-      else if (val && typeof val === 'object' && !Array.isArray(val)) {
+      if (typeof val === 'string') {
+        if (!hoursLookPlaceholder(val)) hoursFormatted[day] = val
+      } else if (val && typeof val === 'object' && !Array.isArray(val)) {
         const o = val as { open?: string; close?: string; closed?: boolean }
         if (o.closed) hoursFormatted[day] = 'Closed'
         else if (o.open && o.close) hoursFormatted[day] = `${o.open} - ${o.close}`
-        else hoursFormatted[day] = ''
       }
     }
     const branding = await getPublicSiteBranding()
@@ -50,7 +56,7 @@ async function getContactData() {
     const branding = await getPublicSiteBranding().catch(() => null)
     return {
       contact: branding?.contact ?? { email: '', phone: '', address: '' },
-      businessHours: {},
+      businessHours: {} as Record<string, string>,
     }
   }
 }
@@ -63,8 +69,10 @@ export default async function ContactPage() {
       <PageHero pageSlug="contact" />
       <section className="py-12 bg-vintage-primary text-white">
         <div className="container-wide">
-          <h1 className="text-3xl md:text-4xl font-bold font-playfair mb-2">Contact Us</h1>
-          <p className="text-lg text-green-100">We&apos;d love to hear from you</p>
+          <h1 className="text-3xl md:text-4xl font-bold font-playfair mb-2">Contact Past and Present</h1>
+          <p className="text-lg text-green-100 max-w-2xl">
+            Questions about a tool, a bundle or a trade order? Send us a message and we&apos;ll get back to you.
+          </p>
         </div>
       </section>
       <section className="py-12">

@@ -30,6 +30,7 @@ import {
   CONSUMABLES_CATEGORY_SLUG,
   HARDWARE_CATEGORY_SLUG,
 } from '@/lib/store-shelves'
+import { resolveProductsPageSeo } from '@/lib/products-page-metadata'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,30 +38,27 @@ export async function generateMetadata({
   searchParams,
 }: Pick<ProductsPageProps, 'searchParams'>): Promise<Metadata> {
   const params = await searchParams
-  const [{ products }, filterCategories, siteOrigin] = await Promise.all([
+  const [, filterCategories, siteOrigin] = await Promise.all([
     getProductsForPage(params),
     getProductFilterCategories(),
     getRequestSiteOrigin(),
   ])
-  const title = resolveProductsPageTitle(params, filterCategories)
+  const pageTitle = resolveProductsPageTitle(params, filterCategories)
+  const { title, description } = resolveProductsPageSeo(params, filterCategories)
   const ogParams = productsOgFilterParams(params)
-  const image = buildProductsPageOgImageUrl(title, ogParams, siteOrigin)
-  const description =
-    products.length > 0
-      ? `${products.length} product${products.length === 1 ? '' : 's'} — ${title}`
-      : `Browse ${title} at Past and Present`
+  const image = buildProductsPageOgImageUrl(pageTitle, ogParams, siteOrigin)
 
   return {
-    title: `${title} | Past and Present`,
+    title,
     description,
     openGraph: {
-      title: `${title} | Past and Present`,
+      title,
       description,
-      images: [{ url: image, width: 1200, height: 630, alt: title }],
+      images: [{ url: image, width: 1200, height: 630, alt: pageTitle }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | Past and Present`,
+      title,
       description,
       images: [image],
     },
@@ -189,31 +187,23 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     !params.timed_only &&
     !params.supplier_slug
 
-  const subtitle = isSupplierGroup
-    ? 'Products grouped together by supplier delivery rules.'
-    : isBundles
-      ? 'Curated bundles with bundled buying rules.'
-      : isTimed
-        ? 'Limited-time products with expiry countdowns.'
-        : isHardwareCategory
-          ? params.exclude_tags
-            ? 'Hardware category (no bundles). Products with these tags are hidden: ' +
-              params.exclude_tags.replace(/,/g, ', ') +
-              '.'
-            : 'Products in the hardware category. Bundles are excluded.'
-          : isConsumablesCategory
-            ? params.exclude_tags
-              ? 'Consumables category (no bundles). Products with these tags are hidden: ' +
-                params.exclude_tags.replace(/,/g, ', ') +
-                '.'
-              : 'Products in the consumables category. Bundles are excluded.'
+  const subtitle = isBundles
+    ? 'Ingco 20V bundles at a bundle price.'
+    : isHardwareCategory
+      ? 'Hand tools and hardware for the workshop, garage and home.'
+      : isConsumablesCategory
+        ? 'Blades, discs, fixings and supplies for everyday jobs.'
+        : isTimed
+          ? 'Short-run deals with a live countdown.'
+          : isSupplierGroup
+            ? 'Products grouped by supplier delivery rules.'
             : isOtherProductCategory
-              ? 'Products in this category.'
+              ? 'Practical tools and hardware with delivery included in the price.'
               : isNew
-                ? 'Fresh finds listed in the last 14 days. Bundles and dedicated category shelves use their own filters.'
+                ? 'Fresh listings from the past 14 days.'
                 : isFeatured
-                  ? 'Hand-picked favorites and standout items'
-                  : 'Browse our complete collection of products'
+                  ? 'Hand-picked standouts from our shelves.'
+                  : '90 tools, consumables and workshop essentials, with delivery included in the price.'
 
   const makeHref = (overrides: Record<string, string | null>) => {
     const query = new URLSearchParams()
@@ -341,7 +331,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <Filter className="w-5 h-5 flex-shrink-0" />
                 <span>
                   Category chips list every storefront category that currently has active products (A–Z). The New filter
-                  shows products listed in the last 14 days; hardware and consumables omit bundles and the vintage / new / others tags.
+                  Filter by category, or choose Bundles to see our Ingco 20V bundles.
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">

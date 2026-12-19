@@ -10,6 +10,7 @@ import {
   resolveCategoryFilterForScope,
 } from '@/lib/article-display-settings'
 import { SERVICES_SECTION_SUBTITLE, SERVICES_SECTION_TITLE } from '@/lib/services-section'
+import { buildPageMetadata } from '@/lib/seo-metadata'
 import { filterStorefrontServiceArticles } from '@/lib/storefront-articles'
 import { Article } from '@/lib/types'
 import { getArticleCardImageUrl } from '@/lib/image-utils'
@@ -20,23 +21,11 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const image = await getShareImage('articles')
-  const title = `${SERVICES_SECTION_TITLE} | Past and Present`
-  const description = SERVICES_SECTION_SUBTITLE
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      images: [{ url: image }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [image],
-    },
-  }
+  return buildPageMetadata(
+    'Services | Past and Present',
+    'Tool sourcing, workshop bundles, bulk and trade orders, collection in Hartbeespoort and delivery across South Africa.',
+    { images: [{ url: image }] },
+  )
 }
 
 interface ArticlesPageProps {

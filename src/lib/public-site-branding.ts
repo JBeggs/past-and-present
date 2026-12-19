@@ -4,6 +4,7 @@ import {
   resolveContactAddress,
   resolveContactEmail,
   resolveContactPhone,
+  resolveFooterDescription,
   resolveSiteDescription,
   resolveSiteTagline,
   type PublicSiteBranding,
@@ -19,6 +20,7 @@ export async function getPublicSiteBranding(): Promise<PublicSiteBranding> {
     siteName,
     tagline: resolveSiteTagline(map.site_tagline),
     description: resolveSiteDescription(map.site_description),
+    footerDescription: resolveFooterDescription(map.site_description),
     contact: {
       email: resolveContactEmail(map.contact_email),
       phone: resolveContactPhone(map.contact_phone),

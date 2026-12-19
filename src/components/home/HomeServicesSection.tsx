@@ -4,19 +4,20 @@ import {
   SERVICES_SECTION_SUBTITLE,
   SERVICES_SECTION_TITLE,
 } from '@/lib/services-section'
+import { DEFAULT_CONTACT } from '@/lib/storefront-branding'
 
 const OFFERINGS = [
   {
     icon: Wrench,
     title: 'Workshop tool sourcing',
     description:
-      'Tell us what you are building or fixing — we will match ingco, hardware, and consumables from our shelves or order in for you.',
+      'Tell us what you are building or fixing — we will match Ingco, hardware, and consumables from our shelves or order in for you.',
   },
   {
     icon: Package,
     title: 'Starter kits & bundles',
     description:
-      'Ready-made workshop kits for common jobs. Bundle pricing where stock allows — one set, clear price, no guesswork.',
+      'Ready-made workshop kits and Ingco 20V bundles at a bundle price — drill kit, grinder kit, and charger packs.',
   },
   {
     icon: Boxes,
@@ -26,15 +27,14 @@ const OFFERINGS = [
   },
   {
     icon: MapPin,
-    title: 'Hartbeespoort collection',
-    description:
-      'Collect in Hartbeespoort when it suits you. We will confirm stock and handover times before you drive out.',
+    title: 'Collection in Hartbeespoort',
+    description: `Collect at ${DEFAULT_CONTACT.address} when it suits you. We will confirm when your order is ready.`,
   },
   {
     icon: Truck,
-    title: 'Local & courier delivery',
+    title: 'Courier delivery',
     description:
-      'Delivery across South Africa via our courier partners. Fees and lead times are quoted upfront at checkout.',
+      'We deliver across South Africa by courier, and delivery is already included in the price you see.',
   },
   {
     icon: ClipboardList,

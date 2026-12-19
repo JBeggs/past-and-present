@@ -17,18 +17,23 @@ interface FooterClientProps {
     twitter: string
     instagram: string
   }
-  menuItems: Array<{ title: string; href: string }>
+  shopLinks: Array<{ title: string; href: string }>
 }
 
-export default function FooterClient({ siteName, description, logoUrl, contact, social, menuItems }: FooterClientProps) {
+export default function FooterClient({
+  siteName,
+  description,
+  logoUrl,
+  contact,
+  social,
+  shopLinks,
+}: FooterClientProps) {
   const useLogoImage = !!logoUrl
 
   return (
     <footer className="bg-vintage-primary text-white">
       <div className="container-wide">
-        {/* Main Footer Content */}
         <div className="py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* About Section */}
           <div>
             <div className="flex items-center space-x-2 mb-4">
               {useLogoImage ? (
@@ -65,13 +70,10 @@ export default function FooterClient({ siteName, description, logoUrl, contact, 
             </div>
           </div>
 
-          {/* Shop Links */}
           <div>
             <h3 className="font-semibold font-playfair text-lg mb-4">Shop</h3>
             <ul className="space-y-2">
-              <li><Link href="/products" className="text-green-100 hover:text-modern-accent transition-colors">All Products</Link></li>
-              <li><Link href="/products?category=new-arrivals" className="text-green-100 hover:text-modern-accent transition-colors">New Arrivals</Link></li>
-              {menuItems.slice(0, 3).map((item) => (
+              {shopLinks.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="text-green-100 hover:text-modern-accent transition-colors">
                     {item.title}
@@ -81,43 +83,44 @@ export default function FooterClient({ siteName, description, logoUrl, contact, 
             </ul>
           </div>
 
-          {/* Customer Service */}
           <div>
             <h3 className="font-semibold font-playfair text-lg mb-4">Customer Service</h3>
             <ul className="space-y-2">
-              <li><Link href="/shipping" className="text-green-100 hover:text-modern-accent transition-colors">Shipping Info</Link></li>
-              <li><Link href="/returns" className="text-green-100 hover:text-modern-accent transition-colors">Returns & Exchanges</Link></li>
+              <li><Link href="/shipping" className="text-green-100 hover:text-modern-accent transition-colors">Delivery &amp; Collection</Link></li>
+              <li><Link href="/returns" className="text-green-100 hover:text-modern-accent transition-colors">Returns &amp; Exchanges</Link></li>
               <li><Link href="/faq" className="text-green-100 hover:text-modern-accent transition-colors">FAQ</Link></li>
               <li><Link href="/contact" className="text-green-100 hover:text-modern-accent transition-colors">Contact Us</Link></li>
               <li><Link href="/about" className="text-green-100 hover:text-modern-accent transition-colors">About Us</Link></li>
             </ul>
           </div>
 
-          {/* Contact Info */}
           <div>
             <h3 className="font-semibold font-playfair text-lg mb-4">Contact</h3>
             <div className="space-y-3">
               {contact.address && (
                 <div className="flex items-start space-x-2">
-                  <MapPin className="w-4 h-4 text-green-200 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-green-200 mt-0.5 shrink-0" />
                   <span className="text-green-100 text-sm">{contact.address}</span>
                 </div>
               )}
               {contact.phone && (
                 <div className="flex items-center space-x-2">
                   <Phone className="w-4 h-4 text-green-200" />
-                  <span className="text-green-100">{contact.phone}</span>
+                  <a href={`tel:${contact.phone}`} className="text-green-100 hover:text-modern-accent">
+                    {contact.phone}
+                  </a>
                 </div>
               )}
               {contact.email && (
                 <div className="flex items-center space-x-2">
                   <Mail className="w-4 h-4 text-green-200" />
-                  <span className="text-green-100">{contact.email}</span>
+                  <a href={`mailto:${contact.email}`} className="text-green-100 hover:text-modern-accent break-all">
+                    {contact.email}
+                  </a>
                 </div>
               )}
             </div>
-            
-            {/* Payment Methods */}
+
             <div className="mt-6">
               <h4 className="font-semibold text-sm mb-2">Secure Payments</h4>
               <p className="text-green-200 text-sm">Powered by Yoco</p>
@@ -125,11 +128,10 @@ export default function FooterClient({ siteName, description, logoUrl, contact, 
           </div>
         </div>
 
-        {/* Bottom Bar */}
         <div className="py-6 border-t border-green-700">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <p className="text-green-200 text-sm">
-              © {new Date().getFullYear()} {siteName}. All rights reserved.
+              © 2026 {siteName}. All rights reserved.
             </p>
             <div className="flex space-x-6 mt-4 md:mt-0">
               <Link href="/privacy" className="text-green-200 hover:text-modern-accent text-sm transition-colors">Privacy Policy</Link>

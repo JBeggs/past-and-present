@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { ecommerceApi } from '@/lib/api'
 import { Product } from '@/lib/types'
-import { Edit2, Trash2, Loader2, Search, ExternalLink, Image as ImageIcon, ArrowLeft, Plus, Settings, Filter, Download, CheckSquare, Square, AlertCircle, Star } from 'lucide-react'
+import { Edit2, Trash2, Loader2, Search, ExternalLink, Image as ImageIcon, ArrowLeft, Plus, Settings, Filter, Download, CheckSquare, Square, AlertCircle, Star, QrCode } from 'lucide-react'
 import { useToast } from '@/contexts/ToastContext'
 import ProductForm from '@/components/products/ProductForm'
 import CategoryManager from '@/components/products/CategoryManager'
@@ -14,6 +14,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { getProductConditionLabel } from '@/lib/product-utils'
+import AdminProductQrButton from '@/components/admin/AdminProductQrButton'
 
 export default function InventoryPage() {
   const { profile, loading: authLoading } = useAuth()
@@ -327,6 +328,14 @@ export default function InventoryPage() {
                 <Download className="w-4 h-4" />
                 Download flyers
               </Link>
+              <Link
+                href="/admin/qr-cards"
+                className="btn btn-secondary btn-sm flex items-center gap-2"
+                title="QR codes and business cards"
+              >
+                <QrCode className="w-4 h-4" />
+                QR &amp; cards
+              </Link>
               <button
                 onClick={handleExportCsv}
                 disabled={products.length === 0}
@@ -587,6 +596,7 @@ export default function InventoryPage() {
                       <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5" />
                     </a>
                   )}
+                  <AdminProductQrButton productSlug={String(product.slug)} productName={product.name} />
                   <Link 
                     href={`/admin/inventory/edit/${product.id}`}
                     className="p-2 text-text-muted hover:text-vintage-primary hover:bg-vintage-primary/5 rounded-lg transition-all"

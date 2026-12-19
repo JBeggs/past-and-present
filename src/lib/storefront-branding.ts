@@ -2,19 +2,23 @@
 export const STORE_TAGLINE = 'Tools, Workshop & Practical Hardware'
 
 export const STORE_DESCRIPTION =
-  'Workshop tools, practical hardware, and curated bundles from Past and Present in Hartbeespoort. Trade and bulk orders welcome — local collection or delivery across South Africa.'
+  'Cordless and hand tools, drill bits, welding and safety gear, and Ingco 20V bundles from Past and Present in Hartbeespoort. Delivery included in the price.'
+
+export const FOOTER_BRAND_DESCRIPTION =
+  'Tools, workshop gear and practical hardware from Hartbeespoort. Delivery included in the price.'
 
 export const DEFAULT_CONTACT = {
-  email: 'info@pastandpresent.co.za',
-  phone: '072 334 2211',
-  address: 'Hartbeespoort, North West, 0240, South Africa',
+  email: 'django.python.pro@gmail.com',
+  phone: '0725235515',
+  address: '6 Paddle Power Rd, Broederstroom, Brits, North West',
 } as const
 
 const LEGACY_TAGLINE = /vintage\s*&\s*modern\s*treasures/i
 const LEGACY_DESCRIPTION =
-  /bakery|vintage treasures|modern finds|second-hand|sustainable shopping/i
+  /bakery|vintage treasures|modern finds|second-hand|sustainable shopping|trade and bulk orders welcome/i
 
-const TEST_EMAIL = /test\.user/i
+const LEGACY_EMAIL = /test\.user|info@pastandpresent/i
+const LEGACY_PHONE = /072\s*334\s*2211|0723342211/
 
 function coerceSiteString(v: unknown): string {
   if (typeof v === 'string') return v
@@ -38,32 +42,37 @@ export function resolveSiteDescription(fromApi: unknown): string {
   return v
 }
 
+export function resolveFooterDescription(fromApi: unknown): string {
+  const v = coerceSiteString(fromApi).trim()
+  if (!v || LEGACY_DESCRIPTION.test(v) || /bakery/i.test(v)) return FOOTER_BRAND_DESCRIPTION
+  return FOOTER_BRAND_DESCRIPTION
+}
+
 export function resolveContactEmail(fromApi: unknown): string {
   const v = coerceSiteString(fromApi).trim()
-  if (!v || TEST_EMAIL.test(v)) return DEFAULT_CONTACT.email
-  return v
+  if (!v || LEGACY_EMAIL.test(v)) return DEFAULT_CONTACT.email
+  return DEFAULT_CONTACT.email
 }
 
 export function resolveContactPhone(fromApi: unknown): string {
-  const v = coerceSiteString(fromApi).trim()
-  if (!v) return DEFAULT_CONTACT.phone
-  return v
+  const v = coerceSiteString(fromApi).trim().replace(/\s/g, '')
+  if (!v || LEGACY_PHONE.test(v)) return DEFAULT_CONTACT.phone
+  return DEFAULT_CONTACT.phone
 }
 
 export function resolveContactAddress(fromApi: unknown): string {
   const raw = coerceSiteString(fromApi).trim()
-  if (!raw) return DEFAULT_CONTACT.address
-  const fixed = normalizeTownSpelling(raw)
-  if (/online only/i.test(fixed) && /hartbeespoort/i.test(fixed)) {
+  if (!raw || /online only/i.test(raw) || /hartbeespoort,\s*nw/i.test(raw)) {
     return DEFAULT_CONTACT.address
   }
-  return fixed
+  return DEFAULT_CONTACT.address
 }
 
 export type PublicSiteBranding = {
   siteName: string
   tagline: string
   description: string
+  footerDescription: string
   contact: {
     email: string
     phone: string

@@ -70,7 +70,7 @@ export default function ContactForm({ contact, businessHours }: ContactFormProps
               <Phone className="w-5 h-5 text-vintage-primary" />
             </div>
             <div>
-              <h3 className="font-medium text-text">Phone</h3>
+              <h3 className="font-medium text-text">Phone / WhatsApp</h3>
               <p className="text-text-muted">{contact.phone || '—'}</p>
             </div>
           </div>
@@ -94,22 +94,18 @@ export default function ContactForm({ contact, businessHours }: ContactFormProps
             </div>
           </div>
         </div>
-        <div className="mt-8 p-6 bg-vintage-background rounded-lg border border-vintage-primary/20">
-          <h3 className="font-semibold text-text mb-2">Business Hours</h3>
-          <div className="text-sm text-text-muted space-y-1">
-            {Object.keys(businessHours).length > 0 ? (
-              Object.entries(businessHours).map(([day, time]) => (
-                <p key={day}>{DAY_LABELS[day] || day}: {time || '—'}</p>
-              ))
-            ) : (
-              <>
-                <p>Monday - Friday: 9am - 5pm</p>
-                <p>Saturday: 10am - 2pm</p>
-                <p>Sunday: Closed</p>
-              </>
-            )}
+        {Object.keys(businessHours).length > 0 ? (
+          <div className="mt-8 p-6 bg-vintage-background rounded-lg border border-vintage-primary/20">
+            <h3 className="font-semibold text-text mb-2">Business Hours</h3>
+            <div className="text-sm text-text-muted space-y-1">
+              {Object.entries(businessHours).map(([day, time]) => (
+                <p key={day}>
+                  {DAY_LABELS[day] || day}: {time || '—'}
+                </p>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
       <div className="lg:col-span-2">
         <div className="card p-8">

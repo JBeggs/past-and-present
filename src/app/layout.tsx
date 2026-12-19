@@ -4,6 +4,7 @@ import { Inter, Playfair_Display } from 'next/font/google'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 import { getPublicSiteBranding } from '@/lib/public-site-branding'
+import { SITE_TITLE } from '@/lib/seo-metadata'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { ToastProvider } from '@/contexts/ToastContext'
 import { CartProvider } from '@/contexts/CartContext'
@@ -47,8 +48,8 @@ const playfair = Playfair_Display({
 // Get dynamic metadata from database - exported so Next.js calls it (avoids blocking layout)
 export async function generateMetadata(): Promise<Metadata> {
   const metadataBase = resolveMetadataBase()
-  const { siteName, tagline, description } = await getPublicSiteBranding()
-  const title = `${siteName} | ${tagline}`
+  const { siteName, description } = await getPublicSiteBranding()
+  const title = SITE_TITLE
 
   return {
     ...(metadataBase ? { metadataBase } : {}),

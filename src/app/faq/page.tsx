@@ -1,56 +1,72 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import { buildPageMetadata } from '@/lib/seo-metadata'
+import { DEFAULT_CONTACT } from '@/lib/storefront-branding'
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata(
+    'FAQ | Past and Present',
+    'Answers about ordering, delivery included in the price, collection in Hartbeespoort, payment and returns at Past and Present.',
+  )
+}
 
 const faqs = [
   {
-    question: 'What is the condition of vintage items?',
-    answer: 'All vintage items are carefully inspected and honestly described. We use a grading system: "Like New" (minimal wear), "Good" (light wear, fully functional), "Fair" (visible wear but functional), and "Vintage" (shows age but has character). Each listing includes detailed photos and condition notes.'
+    question: 'Is delivery really included in the price?',
+    answer:
+      'Yes. The price you see on the product page includes courier delivery across South Africa. There is no separate shipping fee added at checkout for standard delivery.',
   },
   {
-    question: 'How do I know if a vintage item is authentic?',
-    answer: 'We research and verify the authenticity of all vintage items. Our descriptions include information about the era, maker (when known), and any identifying marks. If you have questions about a specific item, please contact us before purchasing.'
+    question: 'Where do I collect my order?',
+    answer: `You can collect at ${DEFAULT_CONTACT.address}. Choose collection at checkout and we will contact you when your order is ready.`,
   },
   {
-    question: 'What payment methods do you accept?',
-    answer: 'We accept all major credit and debit cards through our secure Yoco payment gateway. This includes Visa, Mastercard, and American Express. All transactions are encrypted and secure.'
+    question: 'What are Ingco 20V bundles?',
+    answer:
+      'Bundled kits pair an Ingco 20V tool with batteries and/or a charger at one bundle price — for example a drill kit with a spare battery, an angle grinder with battery, or a battery with fast charger.',
   },
   {
-    question: 'How long does shipping take?',
-    answer: 'Standard shipping within South Africa takes 3-5 business days. Express shipping (1-2 business days) is available for an additional fee. You\'ll receive a tracking number once your order ships.'
+    question: 'Can I request a trade or bulk quote?',
+    answer:
+      'Yes. Send your tool list or repeat lines through the contact form or email. We will quote stock, collection, or delivery in writing.',
   },
   {
-    question: 'Can I return an item?',
-    answer: 'Yes! We offer a 14-day return policy for items in their original condition. Vintage items can be returned if they don\'t match the description. Please see our Returns page for full details.'
+    question: 'Which payment methods do you accept?',
+    answer:
+      'We accept credit and debit cards through Yoco at checkout, including Visa and Mastercard.',
   },
   {
-    question: 'Do you ship internationally?',
-    answer: 'Currently, we only ship within South Africa. We\'re working on expanding our shipping options. Sign up for our newsletter to be notified when international shipping becomes available.'
+    question: 'What is your returns policy?',
+    answer:
+      'If something is faulty or not as described, contact us within 14 days. See our Returns page for the full process.',
   },
   {
-    question: 'How do I care for vintage items?',
-    answer: 'Care instructions vary by item type. Generally, vintage items should be handled gently and stored properly. We include care tips with each vintage purchase. Feel free to contact us for specific advice.'
+    question: 'Do you deliver outside Hartbeespoort?',
+    answer:
+      'We deliver throughout South Africa by courier. Delivery is included in the listed price.',
   },
   {
-    question: 'Can I sell my vintage items through Past and Present?',
-    answer: 'We\'re always looking for quality vintage pieces! If you have items you\'d like to sell, please contact us with photos and descriptions. We\'ll review them and get back to you within 48 hours.'
+    question: 'How do I ask about the right bit, blade or tool?',
+    answer:
+      'Use the contact form with dimensions, a photo, or a short description of the job. We will recommend from what we stock or source it for you.',
   },
 ]
 
 export default function FAQPage() {
   return (
     <div className="min-h-screen bg-vintage-background">
-      {/* Header */}
       <section className="py-12 bg-vintage-primary text-white">
         <div className="container-wide">
           <h1 className="text-3xl md:text-4xl font-bold font-playfair mb-2">
             Frequently Asked Questions
           </h1>
           <p className="text-lg text-green-100">
-            Find answers to common questions about shopping with us
+            Ordering, delivery, collection, and payment at Past and Present
           </p>
         </div>
       </section>
 
-      {/* FAQ List */}
       <section className="py-12">
         <div className="container-narrow">
           <div className="space-y-4">
@@ -68,17 +84,16 @@ export default function FAQPage() {
             ))}
           </div>
 
-          {/* Contact CTA */}
           <div className="mt-12 text-center p-8 bg-white rounded-lg border border-gray-200">
             <h2 className="text-xl font-semibold font-playfair text-text mb-2">
               Still have questions?
             </h2>
             <p className="text-text-muted mb-4">
-              We&apos;re here to help! Reach out to our friendly team.
+              Email us at {DEFAULT_CONTACT.email} or call / WhatsApp {DEFAULT_CONTACT.phone}.
             </p>
-            <a href="/contact" className="btn btn-primary">
+            <Link href="/contact" className="btn btn-primary">
               Contact Us
-            </a>
+            </Link>
           </div>
         </div>
       </section>
